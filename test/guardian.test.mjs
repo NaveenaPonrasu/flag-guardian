@@ -31,3 +31,14 @@ test('SDK propagation is polled without repeating the write',async()=>{
  assert.equal(result.enabled,true);assert.equal(writes,1);assert.equal(readsAfterWrite,3);
  assert.equal(g.events.at(-1).reads,3);
 });
+test('no-op proposals are rejected and dismissed plans cannot execute',async()=>{
+ const g=new Guardian();await assert.rejects(()=>g.propose('rollback'),/already disabled/);
+ const p=await g.propose('enable');await g.cancel(p.id);await assert.rejects(()=>g.apply(p.id,p.digest),/Approval/);
+ const q=await g.propose('enable');await g.apply(q.id,q.digest);await assert.rejects(()=>g.propose('enable'),/already enabled/);
+ assert.equal(g.events.find(e=>e.type==='verified').elapsedMs>=0,true);
+});
+test('a new proposal invalidates the old approval',async()=>{
+ const g=new Guardian();const first=await g.propose('enable');const second=await g.propose('enable');
+ await assert.rejects(()=>g.apply(first.id,first.digest),/Approval/);await g.apply(second.id,second.digest);
+ assert.equal(g.enabled,true);assert.ok(g.events.some(e=>e.type==='proposal_superseded'&&e.id===first.id));
+});

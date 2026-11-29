@@ -4,6 +4,10 @@ Review a release. Approve the exact target. Verify the change. Recover a broken 
 
 Flag Guardian combines a reusable coding-agent skill with a local release console powered by the **Flagsmith CLI**. Built for Toggle Wars, Tracks 02 (AI Agents and Feature Flags) and 04 (Flagsmith Agent Skills).
 
+![Flag Guardian release workspace in local rehearsal mode](docs/workspace-preview.png)
+
+The workspace shows the selected target, flag state, review/approve/execute/verify timeline, operation progress, a checkout failure rehearsal, and measured verification time. Actions that would leave the state unchanged are disabled and rejected by the backend. Dismissing or replacing a proposal invalidates its approval.
+
 ## Why it exists
 
 Agents can generate code quickly; releasing that code still requires a clear target, explicit human approval, and a tested recovery path. Flag Guardian guides the agent through that whole job and makes each step visible in a small checkout demo.
@@ -25,7 +29,7 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Default mode is clearly lab
 3. Inject the v2 timeout and place another order: it fails.
 4. Plan rollback, review, and approve.
 5. Place another order: the original checkout succeeds while the injected v2 fault remains active.
-6. Export JSON to save the latest 30 events.
+6. Export JSON to save every event from the current server session.
 
 No payment is processed. Checkout behavior and the timeout are synthetic; live mode uses a real Flagsmith flag to select the path.
 
@@ -80,7 +84,7 @@ The workflow uses `flagsmith config`, `evaluate`, `flag enable`, and `flag disab
 ## Approval and verification
 
 - Each proposal binds the action, project, environment, current/desired state, and displayed command to an approval ID and digest.
-- Plans expire after five minutes, are single-use, and are rejected if flag state changed since review.
+- Plans expire after five minutes, are single-use, and are rejected if flag state changed since review. The review screen includes a countdown and recovery command. Dismissal invalidates the plan on the server; a newer proposal replaces the previous one.
 - A release enables v2 for **all users in the selected environment**, not a percentage cohort.
 - Writes run once. SDK reads poll up to six times to allow propagation; unresolved or unexpected responses remain failures.
 - Rollback requires a separate approval and restores the original checkout path by disabling the same flag.
@@ -101,7 +105,7 @@ npm test
 npm run check
 ```
 
-Five tests cover approval matching, expired/stale plans, recovery, explicit live context, exact command display, failed verification, and delayed propagation without duplicate writes. Live SDK evaluation, enable, and disable were exercised against the author's Development environment. These checks do not replace browser QA or guarantee compatibility with every self-hosted Flagsmith version.
+Seven tests cover approval matching, expired/stale plans, cancellation, replacement, no-op rejection, recovery, explicit live context, exact command display, failed verification, and delayed propagation without duplicate writes. A headless Edge rehearsal also passed release, consent gating, dismissal, fault injection, rollback, recovery, evidence export, and desktop/mobile overflow checks without browser script errors. Live SDK evaluation, enable, and disable were exercised against the author's Development environment before the UI redesign; the new layout was verified in rehearsal. These checks do not guarantee compatibility with every self-hosted Flagsmith version.
 
 ## Demo and submission
 

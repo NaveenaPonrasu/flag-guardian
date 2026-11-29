@@ -17,13 +17,16 @@ http.createServer(async(req,res)=>{
   const send=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
   try{
     if(files[req.url]&&req.method==='GET'){const [file,type]=files[req.url];res.writeHead(200,{'Content-Type':type});return res.end(await readFile(new URL('./public/'+file,import.meta.url)));}
-    if(req.url==='/api/status'&&req.method==='GET')return send(200,{mode:guardian.live?'LIVE FLAGSMITH':'LOCAL REHEARSAL',...await guardian.state(),broken:guardian.broken,events:guardian.events.slice(-30),token});
+    if(req.url==='/api/activity'&&req.method==='GET')return send(200,{events:guardian.events.slice(-60),busy});
+    if(req.url==='/api/evidence'&&req.method==='GET')return send(200,{exportedAt:new Date().toISOString(),mode:guardian.live?'LIVE FLAGSMITH':'LOCAL REHEARSAL',scope:'Current server session',events:guardian.events});
+    if(req.url==='/api/status'&&req.method==='GET')return send(200,{mode:guardian.live?'LIVE FLAGSMITH':'LOCAL REHEARSAL',project:guardian.live?guardian.project:'Local sandbox',environment:guardian.live?guardian.environment:'Rehearsal',...await guardian.state(),broken:guardian.broken,events:guardian.events.slice(-60),token});
     if(req.method!=='POST')return send(404,{error:'Not found'});
     if(req.headers.origin!==origin || req.headers['x-guardian-token']!==token)return send(403,{error:'Open the app on '+origin});
     if(busy)return send(409,{error:'Another operation is running'});busy=true;
     try{
       let body='';for await(const chunk of req){body+=chunk;if(body.length>8192)throw Error('Request too large');}const data=JSON.parse(body||'{}');
       if(req.url==='/api/plan')return send(200,await guardian.propose(data.action));
+      if(req.url==='/api/cancel')return send(200,await guardian.cancel(data.id));
       if(req.url==='/api/approve')return send(200,await guardian.apply(data.id,data.digest));
       if(req.url==='/api/fault'){guardian.broken=!guardian.broken;await guardian.log('fault_injection',{broken:guardian.broken});return send(200,{broken:guardian.broken});}
       if(req.url==='/api/checkout')return send(200,await guardian.checkout());
