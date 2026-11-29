@@ -4,6 +4,8 @@ Review a release. Approve the exact target. Verify the change. Recover a broken 
 
 Flag Guardian combines a reusable coding-agent skill with a local release console powered by the **Flagsmith CLI**. Built for Toggle Wars, Tracks 02 (AI Agents and Feature Flags) and 04 (Flagsmith Agent Skills).
 
+**[Watch the demo video](https://youtu.be/KhbVFbWbaQo)**
+
 ![Flag Guardian release workspace in local rehearsal mode](docs/workspace-preview.png)
 
 The workspace shows the selected target, flag state, review/approve/execute/verify timeline, operation progress, a checkout failure rehearsal, and measured verification time. Actions that would leave the state unchanged are disabled and rejected by the backend. Dismissing or replacing a proposal invalidates its approval.
@@ -109,7 +111,7 @@ Seven tests cover approval matching, expired/stale plans, cancellation, replacem
 
 ## Demo and submission
 
-Use [docs/demo-script.md](docs/demo-script.md) for the recording sequence. A public demo video link still needs to be added after recording. This app runs locally; no hosted deployment is claimed.
+Watch the [demo video](https://youtu.be/KhbVFbWbaQo). See [docs/demo-script.md](docs/demo-script.md) for the recording sequence. This app runs locally; no hosted deployment is claimed.
 
 Project structure:
 

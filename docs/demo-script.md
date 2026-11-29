@@ -1,6 +1,8 @@
 # Recording guide
 
-Keep credentials, unrelated browser tabs, and notifications out of the recording. Use your isolated Development environment. A video link has not yet been recorded or added.
+Demo video: https://youtu.be/KhbVFbWbaQo
+
+Keep credentials, unrelated browser tabs, and notifications out of the recording. Use your isolated Development environment.
 
 ## Before recording
 
